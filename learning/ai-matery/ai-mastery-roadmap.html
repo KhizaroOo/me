@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Mastery Roadmap — KhizoOo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&family=Caveat:wght@500;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   DESIGN TOKENS — "stickies on a studio wall at night"
+   ============================================================ */
+:root{
+  --board:#17181a;          /* the wall */
+  --board-2:#1e2023;        /* raised panels */
+  --board-3:#26282c;        /* hover */
+  --line:#33353a;
+  --chalk:#f0eee7;          /* primary text on wall */
+  --muted:#8f8e88;
+  --dim:#5c5b56;
+  --note-ink:#242219;       /* text written ON stickies */
+  --note-ink-soft:#4a4636;
+
+  /* the sticky palette — one hue per phase */
+  --c-p0:#f5d45e;  /* yellow  */
+  --c-p1:#f2a25c;  /* orange  */
+  --c-p2:#ef9db4;  /* pink    */
+  --c-p3:#9fd6b4;  /* mint    */
+  --c-p4:#92c3e8;  /* sky     */
+  --c-p5:#c4a9e8;  /* lilac   */
+  --c-p6:#bcd470;  /* green   */
+  --c-p7:#f0b79a;  /* peach   */
+  --c-p8:#e8e4d4;  /* bone    */
+  --c-px:#c9c9c0;  /* gray — parallel tracks */
+
+  --disp:"Archivo",system-ui,sans-serif;
+  --hand:"Caveat",cursive;
+  --mono:"IBM Plex Mono",ui-monospace,monospace;
+
+  --r:3px;
+  --shadow:0 10px 24px rgba(0,0,0,.45), 0 2px 6px rgba(0,0,0,.35);
+  --shadow-sm:0 4px 12px rgba(0,0,0,.4);
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  background:var(--board);
+  background-image:radial-gradient(rgba(255,255,255,.028) 1px, transparent 1.4px);
+  background-size:26px 26px;
+  color:var(--chalk);
+  font-family:var(--disp);
+  font-size:15px;
+  line-height:1.5;
+  min-height:100vh;
+  -webkit-font-smoothing:antialiased;
+}
+::selection{background:var(--c-p0);color:var(--note-ink)}
+
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px 120px}
+
+/* ============================================================
+   HEADER
+   ============================================================ */
+header{padding:64px 0 30px;position:relative}
+.eyebrow{
+  font-family:var(--mono);font-size:11px;letter-spacing:.22em;
+  text-transform:uppercase;color:var(--muted);margin-bottom:14px;
+  display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+}
+.eyebrow .ver{border:1px solid var(--line);padding:3px 8px;border-radius:99px;color:var(--dim)}
+h1{
+  font-weight:900;font-stretch:88%;
+  font-size:clamp(38px,6.2vw,72px);
+  line-height:.96;letter-spacing:-.02em;text-transform:uppercase;
+}
+h1 .stroke{
+  color:transparent;
+  -webkit-text-stroke:1.5px var(--chalk);
+}
+.sub{
+  margin-top:18px;max-width:620px;color:var(--muted);
+  font-size:15px;font-weight:400;
+}
+.sub b{color:var(--chalk);font-weight:600}
+.scribble{
+  font-family:var(--hand);font-size:22px;color:var(--c-p0);
+  transform:rotate(-2deg);display:inline-block;
+}
+
+/* ============================================================
+   COMMAND BAR — overall progress + filters + reset
+   ============================================================ */
+.command{
+  position:sticky;top:0;z-index:50;
+  background:rgba(23,24,26,.88);backdrop-filter:blur(10px);
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+  margin:26px -24px 0;padding:14px 24px;
+  display:flex;align-items:center;gap:20px;flex-wrap:wrap;
+}
+.big-pct{
+  font-weight:900;font-size:34px;line-height:1;letter-spacing:-.02em;
+  font-variant-numeric:tabular-nums;min-width:96px;
+}
+.big-pct small{font-size:16px;font-weight:700;color:var(--muted)}
+.count-line{font-family:var(--mono);font-size:11.5px;color:var(--muted)}
+.count-line b{color:var(--chalk)}
+.bar{
+  flex:1 1 220px;height:8px;background:var(--board-3);
+  border-radius:99px;overflow:hidden;position:relative;
+}
+.bar>i{
+  display:block;height:100%;width:0%;border-radius:99px;
+  background:linear-gradient(90deg,var(--c-p0),var(--c-p1),var(--c-p2),var(--c-p3),var(--c-p4),var(--c-p5));
+  transition:width .5s cubic-bezier(.22,1,.36,1);
+}
+.filters{display:flex;gap:6px}
+.chip{
+  font-family:var(--mono);font-size:11px;letter-spacing:.06em;
+  background:none;border:1px solid var(--line);color:var(--muted);
+  padding:7px 13px;border-radius:99px;cursor:pointer;transition:.15s;
+}
+.chip:hover{color:var(--chalk);border-color:var(--muted)}
+.chip.on{background:var(--chalk);color:var(--board);border-color:var(--chalk);font-weight:600}
+.reset-btn{
+  font-family:var(--mono);font-size:11px;background:none;color:var(--dim);
+  border:none;cursor:pointer;text-decoration:underline dotted;padding:6px;
+}
+.reset-btn:hover{color:#e78787}
+
+/* ============================================================
+   SIGNATURE — the mosaic wall (one tiny sticky per item)
+   ============================================================ */
+.mosaic-zone{padding:30px 0 8px}
+.mosaic-label{
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.2em;
+  text-transform:uppercase;color:var(--dim);margin-bottom:12px;
+  display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;
+}
+.mosaic-label .hand{font-family:var(--hand);font-size:19px;letter-spacing:0;text-transform:none;color:var(--muted);transform:rotate(-1.5deg)}
+.mosaic{display:flex;flex-wrap:wrap;gap:5px}
+.mo{
+  width:16px;height:16px;border-radius:2px;cursor:pointer;border:none;padding:0;
+  background:transparent;box-shadow:inset 0 0 0 1.5px var(--mc,var(--line));
+  opacity:.5;transition:transform .15s,opacity .15s;position:relative;
+}
+.mo:hover{opacity:1;transform:scale(1.35);z-index:2}
+.mo.done{background:var(--mc);opacity:1;transform:rotate(var(--tilt,-4deg))}
+.mo.done:hover{transform:rotate(var(--tilt,-4deg)) scale(1.35)}
+.mo:focus-visible{outline:2px solid var(--chalk);outline-offset:2px;opacity:1}
+
+/* ============================================================
+   PHASE SECTIONS
+   ============================================================ */
+.lane-title{
+  margin:56px 0 6px;font-family:var(--mono);font-size:11px;
+  letter-spacing:.24em;text-transform:uppercase;color:var(--dim);
+  display:flex;align-items:center;gap:14px;
+}
+.lane-title::after{content:"";flex:1;height:1px;background:var(--line)}
+
+.phase{margin-top:22px;border:1px solid var(--line);border-radius:10px;background:var(--board-2);overflow:hidden}
+.phase-head{
+  width:100%;display:flex;align-items:center;gap:16px;text-align:left;
+  background:none;border:none;color:inherit;cursor:pointer;
+  padding:18px 20px;font-family:inherit;
+}
+.phase-head:focus-visible{outline:2px solid var(--chalk);outline-offset:-2px}
+.tab{
+  flex:0 0 auto;background:var(--pc);color:var(--note-ink);
+  font-weight:900;font-stretch:80%;font-size:15px;
+  padding:8px 12px;border-radius:var(--r);
+  transform:rotate(-2deg);box-shadow:var(--shadow-sm);
+  transition:transform .2s;
+}
+.phase-head:hover .tab{transform:rotate(0deg) translateY(-1px)}
+.phase-meta{flex:1;min-width:0}
+.phase-name{font-weight:800;font-size:clamp(16px,2.4vw,21px);letter-spacing:-.01em}
+.phase-sub{font-family:var(--mono);font-size:11px;color:var(--muted);margin-top:3px;display:flex;gap:14px;flex-wrap:wrap}
+.phase-sub .roi{color:var(--pc)}
+.phase-right{display:flex;align-items:center;gap:14px;flex:0 0 auto}
+.ph-count{font-family:var(--mono);font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.ph-count b{color:var(--chalk)}
+.ph-bar{width:90px;height:5px;background:var(--board-3);border-radius:99px;overflow:hidden}
+.ph-bar>i{display:block;height:100%;width:0;background:var(--pc);transition:width .4s ease}
+.caret{color:var(--dim);transition:transform .25s;font-size:12px}
+.phase.open .caret{transform:rotate(180deg)}
+.phase-done-stamp{
+  display:none;font-family:var(--hand);font-size:21px;color:var(--pc);
+  transform:rotate(-4deg);white-space:nowrap;
+}
+.phase.complete .phase-done-stamp{display:inline}
+.phase.complete .ph-bar,.phase.complete .ph-count{display:none}
+
+.phase-body{
+  display:none;padding:6px 20px 24px;
+  border-top:1px dashed var(--line);
+}
+.phase.open .phase-body{display:block}
+.exit-line{
+  font-family:var(--mono);font-size:11.5px;color:var(--muted);
+  padding:12px 0 16px;
+}
+.exit-line b{color:var(--pc);letter-spacing:.08em}
+
+/* ============================================================
+   STICKY NOTES (the checkable items)
+   ============================================================ */
+.notes{display:grid;grid-template-columns:repeat(auto-fill,minmax(226px,1fr));gap:16px}
+.note{
+  position:relative;text-align:left;cursor:pointer;border:none;
+  font-family:inherit;
+  background:var(--pc);color:var(--note-ink);
+  border-radius:var(--r);
+  padding:14px 14px 30px;min-height:104px;
+  box-shadow:var(--shadow-sm);
+  transform:rotate(var(--tilt));
+  transition:transform .18s cubic-bezier(.34,1.56,.64,1),box-shadow .18s,filter .25s;
+  display:flex;flex-direction:column;gap:6px;
+}
+/* deterministic scatter */
+.note:nth-child(4n+1){--tilt:-1.4deg}
+.note:nth-child(4n+2){--tilt:1.1deg}
+.note:nth-child(4n+3){--tilt:-.6deg}
+.note:nth-child(4n+4){--tilt:1.8deg}
+.note:hover{transform:rotate(0deg) translateY(-4px);box-shadow:var(--shadow);z-index:3}
+.note:focus-visible{outline:2.5px solid var(--chalk);outline-offset:3px;transform:rotate(0)}
+/* the tape */
+.note::before{
+  content:"";position:absolute;top:-8px;left:50%;
+  width:52px;height:16px;transform:translateX(-50%) rotate(var(--tilt));
+  background:rgba(240,238,231,.32);
+  border-left:1px dashed rgba(0,0,0,.12);border-right:1px dashed rgba(0,0,0,.12);
+}
+.note-kind{
+  font-family:var(--mono);font-size:9.5px;font-weight:600;
+  letter-spacing:.18em;text-transform:uppercase;color:var(--note-ink-soft);
+  opacity:.75;
+}
+.note-text{font-weight:600;font-size:13.5px;line-height:1.38;letter-spacing:-.005em}
+.note-box{
+  position:absolute;bottom:11px;left:14px;
+  width:17px;height:17px;border:2px solid var(--note-ink);border-radius:3px;
+  opacity:.55;
+}
+/* DONE state — the marker cross-off */
+.note.done{filter:saturate(.42) brightness(.82);transform:rotate(0)}
+.note.done .note-text{
+  background-image:linear-gradient(to top, transparent 44%, var(--note-ink) 45%, var(--note-ink) 53%, transparent 54%);
+  background-size:100% 1.42em;background-repeat:repeat-y;
+  opacity:.62;
+}
+.note.done .note-box{opacity:0}
+.done-mark{
+  display:none;position:absolute;bottom:2px;left:10px;
+  font-family:var(--hand);font-weight:700;font-size:24px;line-height:1;
+  color:var(--note-ink);transform:rotate(-6deg);
+}
+.note.done .done-mark{display:block;animation:pop .3s cubic-bezier(.34,1.56,.64,1)}
+@keyframes pop{from{transform:rotate(-6deg) scale(.4);opacity:0}to{transform:rotate(-6deg) scale(1);opacity:1}}
+
+/* filter states */
+body[data-filter="todo"] .note.done{display:none}
+body[data-filter="done"] .note:not(.done){display:none}
+
+/* ============================================================
+   FOOTER + misc
+   ============================================================ */
+footer{
+  margin-top:80px;border-top:1px solid var(--line);padding-top:28px;
+  display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;
+  font-family:var(--mono);font-size:11px;color:var(--dim);
+}
+footer .hand{font-family:var(--hand);font-size:20px;color:var(--muted);transform:rotate(-2deg);display:inline-block}
+
+@media (max-width:640px){
+  .command{gap:12px}
+  .phase-right .ph-bar{display:none}
+  .notes{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+  .note{padding:12px 12px 28px;min-height:92px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none!important;animation:none!important}
+  html{scroll-behavior:auto}
+}
+</style>
+</head>
+<body data-filter="all">
+<div class="wrap">
+
+<header>
+  <div class="eyebrow">
+    <span>KhizoOo · Money-First · Build-First</span>
+    <span class="ver">v1.1 — Jul 2026</span>
+  </div>
+  <h1>AI Mastery<br><span class="stroke">Roadmap</span></h1>
+  <p class="sub">Beginner → <b>world-class AI engineer &amp; entrepreneur</b> in 9 phases + 5 parallel tracks.
+  Tap a sticky to mark it done — progress saves to this browser automatically.
+  <span class="scribble">ship &gt; study</span></p>
+</header>
+
+<div class="command" id="command">
+  <div>
+    <div class="big-pct"><span id="pct">0</span><small>%</small></div>
+    <div class="count-line"><b id="doneCount">0</b> / <span id="totalCount">0</span> done</div>
+  </div>
+  <div class="bar"><i id="mainBar"></i></div>
+  <div class="filters" role="group" aria-label="Filter items">
+    <button class="chip on" data-f="all">All</button>
+    <button class="chip" data-f="todo">To do</button>
+    <button class="chip" data-f="done">Done</button>
+  </div>
+  <button class="reset-btn" id="resetBtn" title="Clear all saved progress">reset progress</button>
+</div>
+
+<div class="mosaic-zone">
+  <div class="mosaic-label">
+    <span>The Wall — every square is one item</span>
+    <span class="hand" id="wallNote">an empty wall, for now…</span>
+  </div>
+  <div class="mosaic" id="mosaic" aria-label="Progress mosaic"></div>
+</div>
+
+<div id="lanes"></div>
+
+<footer>
+  <span>progress lives in localStorage · key <b>ai-mastery-roadmap-v1</b> · survives restarts, cleared only by "reset" or clearing browser data</span>
+  <span class="hand">— your mentor, Claude</span>
+</footer>
+
+</div>
+<script>
+/* ============================================================
+   DATA — the full v1.1 roadmap as checkable items
+   Kinds: learn | build | read | ship | biz | exit
+   ============================================================ */
+const MAIN = [
+{id:"p0",tag:"P0",name:"Setup & AI Foundations",dur:"Weeks 1–2",roi:"ROI 6/10",color:"--c-p0",
+ exit:"Explain prompt → answer to a non-technical person, no hand-waving.",
+ items:[
+  ["learn","Map the nesting: AI ⊃ ML ⊃ DL ⊃ GenAI"],
+  ["learn","LLM intuition: tokens → embeddings → next-token prediction"],
+  ["learn","The daily knobs: temperature, context window, sampling"],
+  ["learn","Survey the model landscape: Anthropic, OpenAI, Google, open-weight"],
+  ["build","Setup: Python 3.12+, uv, Cursor/VS Code + Claude Code"],
+  ["build","API keys: Anthropic + one comparison provider"],
+  ["build","Clean up GitHub profile — it becomes the portfolio spine"],
+  ["build","Create the AI Mastery OS folder structure (00→15)"],
+  ["read","3Blue1Brown — Neural Networks series"],
+  ["read","Karpathy — 'Intro to LLMs' (1 hr talk)"],
+  ["read","Jay Alammar — The Illustrated Transformer"],
+  ["ship","Project #001: CLI tool — file → LLM, streamed, cost-tracked"],
+ ]},
+{id:"p1",tag:"P1",name:"LLM APIs + Prompt Engineering",dur:"Weeks 3–6",roi:"ROI 9/10",color:"--c-p1",
+ exit:"Eval harness shows measured v1 → v3 improvement on a 50-case set. Numbers, not vibes.",
+ items:[
+  ["learn","API mastery: messages, system prompts, streaming, vision"],
+  ["learn","Tool use / function calling + structured JSON outputs"],
+  ["learn","Prompt caching + batch APIs (the cost levers)"],
+  ["learn","Core techniques: roles, few-shot, CoT, XML structuring, decomposition"],
+  ["build","Build a prompt eval harness (test set + LLM-as-judge scoring)"],
+  ["learn","Cost & latency engineering: model tiers, small vs frontier"],
+  ["learn","Failure modes: hallucination patterns, prompt injection basics"],
+  ["learn","Boundaries: when NOT to prompt (→ RAG / agents / fine-tune)"],
+  ["read","Anthropic prompt engineering docs + cookbook"],
+  ["ship","Mini: structured extraction pipeline w/ validation + retries"],
+  ["ship","Portfolio: 'Prompt Lab' — A/B test prompts against test sets"],
+  ["biz","List 3 freelance offers you could sell with P1 skills alone"],
+ ]},
+{id:"p2",tag:"P2",name:"RAG + Vector Databases",dur:"Weeks 7–11",roi:"ROI 10/10",color:"--c-p2",
+ exit:">85% faithfulness on a 100-question eval — and you can explain every failure case.",
+ items:[
+  ["learn","Embeddings: vectors, cosine similarity, model selection, failure cases"],
+  ["learn","Chunking strategies + size/precision trade-off (where 80% of bad RAG lives)"],
+  ["build","pgvector hands-on; compare Qdrant / Pinecone / Chroma on cost & ops"],
+  ["learn","Hybrid search (BM25 + vectors) and reranking"],
+  ["learn","Query rewriting + metadata filtering"],
+  ["build","RAG evaluation: recall@k, MRR, faithfulness (RAGAS or hand-rolled)"],
+  ["learn","Advanced patterns: parent-doc, multi-query, agentic RAG, GraphRAG awareness"],
+  ["learn","When NOT to use RAG: long context, fine-tuning, SQL/graph queries"],
+  ["read","Anthropic contextual retrieval post (read twice)"],
+  ["ship","Mini: 'chat with my docs' over your notes — with citations"],
+  ["ship","Portfolio: vertical RAG app with a published eval report"],
+  ["biz","Price a 'knowledge-base chatbot' offer: $2k–15k build + retainer"],
+ ]},
+{id:"p3",tag:"P3",name:"AI Agents + MCP + Workflows",dur:"Weeks 12–18",roi:"ROI 10/10",color:"--c-p3",
+ exit:"Deployed agent with <10% intervention rate + one MCP server published on GitHub.",
+ items:[
+  ["read","Anthropic — 'Building Effective Agents' (the canonical text)"],
+  ["learn","Patterns simplest-first: chaining → routing → parallel → orchestrator → evaluator"],
+  ["build","Build the raw agent loop with the SDK — no framework"],
+  ["learn","Tool design: descriptions are prompts; errors, retries, idempotency"],
+  ["build","Build your own MCP server: tools, resources, prompts, transports"],
+  ["learn","Memory systems: short/long-term, episodic — and when memory pollutes"],
+  ["learn","Multi-agent patterns — and why one good agent usually wins"],
+  ["learn","Evaluate frameworks: LangGraph, CrewAI, Agents SDKs (concepts > tools)"],
+  ["learn","Agent safety: sandboxing, human-in-the-loop, injection via tool results"],
+  ["ship","Mini: research agent — search, summarize, cite, visible trace"],
+  ["ship","Mini: personal MCP server (notes / tasks / income tracker)"],
+  ["ship","Portfolio: business-ops agent, deployed, guardrails documented"],
+ ]},
+{id:"p4",tag:"P4",name:"AI Automation for Business",dur:"Weeks 19–24",roi:"ROI 9/10",color:"--c-p4",
+ exit:"2 paying clients OR 2 documented case studies + a repeatable sales pipeline.",
+ items:[
+  ["learn","Automation audit method: frequency × pain × feasibility scoring"],
+  ["learn","Integration reality: webhooks, n8n/Make/Zapier vs custom code"],
+  ["build","Hands-on: WhatsApp Business, Slack, Google Workspace APIs"],
+  ["learn","Reliability: queues, retries, dead-letter, monitoring, alerting"],
+  ["learn","Client skills: scoping, value-based pricing, demos, handoff docs"],
+  ["build","Master 3 archetypes: lead qualification, content pipeline, support deflection"],
+  ["ship","Automate your own ops first (income tracker, art-shop flow, posting)"],
+  ["ship","Case study #1 — with before/after hours-saved metrics"],
+  ["ship","Case study #2 — second vertical or second archetype"],
+  ["biz","Outreach engine live: 10 messages/week, reply rate tracked"],
+  ["biz","Pricing ladder set: audit $300–1k → build $1.5k–10k → retainer"],
+  ["biz","First paying client closed 🎯"],
+ ]},
+{id:"p5",tag:"P5",name:"AI SaaS",dur:"Months 7–9",roi:"ROI 8/10",color:"--c-p5",
+ exit:"Live product · ≥1 stranger paying · dashboard shows per-user AI cost.",
+ items:[
+  ["read","'The Mom Test' — mandatory before writing any code"],
+  ["biz","Validation G1 — 10 problem interviews (past behavior, not opinions)"],
+  ["biz","Validation G2 — landing page: ≥25 waitlist signups"],
+  ["biz","Validation G3 — pre-sale: ≥1 stranger pays before it exists"],
+  ["learn","MVP scoping: the 2-week rule (v1 > 2 weeks → cut scope)"],
+  ["build","Stack up: Next.js/FastAPI + Postgres(+pgvector) + Stripe + auth"],
+  ["build","Usage metering + per-user token cost tracking (margin killer #1)"],
+  ["build","Rate limits, model fallbacks, streaming UX, prompt versioning"],
+  ["learn","Unit economics: price above token COGS, target ≥80% gross margin"],
+  ["learn","Security: tenant isolation, injection in user content, PII handling"],
+  ["ship","Launch: PH / X / niche communities — first 10 users by hand"],
+  ["ship","Validation G4/G5 passed: 40% week-2 retention + repeatable channel"],
+ ]},
+];
+
+const DEPTH = [
+{id:"p6",tag:"P6",name:"Depth Track — theory, fine-tuning, MLOps",dur:"Parallel · 20% of time · Months 1–12",roi:"ROI 7/10 ↗",color:"--c-p6",
+ exit:"nanoGPT built from scratch · fine-tuned model on HF Hub · eval suite in CI.",
+ items:[
+  ["learn","JIT math: vectors, dot product, cosine similarity (learn with P2)"],
+  ["learn","JIT math: probability, softmax, cross-entropy (learn with P1)"],
+  ["learn","Gradient descent + backprop intuition"],
+  ["build","Build nanoGPT — Karpathy 'Zero to Hero', tokenizer → full GPT"],
+  ["read","Papers: Attention Is All You Need → GPT-3 → InstructGPT"],
+  ["read","Papers: LoRA → Chain-of-Thought → ReAct → Constitutional AI"],
+  ["learn","Fine-tune vs prompt vs RAG: the decision framework (facts ≠ fine-tuning)"],
+  ["build","LoRA/QLoRA fine-tune a 7–8B model on a rented GPU ($5–20)"],
+  ["ship","Publish the fine-tune on HF Hub with base-model eval comparison"],
+  ["build","Local serving: Ollama for dev, vLLM for production (know why)"],
+  ["build","Eval systems: golden datasets, LLM-as-judge biases, CI regression tests"],
+  ["build","Guardrails: input/output filtering, jailbreak resistance, PII scrubbing"],
+  ["build","Observability: tracing (Langfuse/OTel), cost dashboards, drift"],
+  ["build","Deploy: Docker + one cloud, GPU/VRAM math, quantization basics"],
+ ]},
+{id:"p7",tag:"P7",name:"Scale & Specialize",dur:"Month 12+ · ongoing",roi:"ROI 8/10",color:"--c-p7",
+ exit:"1–2 specializations chosen · 8 system-design studies written · OSS + content flywheel spinning.",
+ items:[
+  ["learn","Pick 1–2 specializations (agentic architecture / evals / voice / vision)"],
+  ["build","System design study 1–2: RAG @ 10M docs · support agent @ 100k tickets/day"],
+  ["build","System design study 3–4: multi-tenant AI SaaS · LLM gateway"],
+  ["build","System design study 5–6: prompt CI pipeline · fine-tuning data flywheel"],
+  ["build","System design study 7–8: semantic caching · 6-month agent memory"],
+  ["learn","Internalize the triangle: Quality ↔ Latency ↔ Cost — always pick two"],
+  ["biz","Join & participate: Latent Space, HF Discord, r/LocalLLaMA"],
+  ["ship","One deep technical post per major project"],
+ ]},
+{id:"p8",tag:"P8",name:"AI Industry Leader",dur:"Year 2–3",roi:"ROI 9/10",color:"--c-p8",
+ exit:"There isn't one — leadership is a flywheel, not a milestone.",
+ items:[
+  ["biz","Entry gates green: ≥$5k/mo stream · 5k audience · OSS people use"],
+  ["ship","First conference talk (local/online → national → AI conf)"],
+  ["ship","The definitive long-form guide that ranks #1 for your niche"],
+  ["biz","Community: launch the Pakistan / South Asia AI builders hub"],
+  ["biz","Income architecture shaped: 40% product / 30% retainers / 20% content / 10% OSS"],
+  ["biz","Advisory / ecosystem role (MCP ecosystem, startup advising)"],
+ ]},
+];
+
+const PARALLEL = [
+{id:"tn",tag:"T1",name:"AI News Radar",dur:"Daily · 10 min cap",roi:"§13",color:"--c-px",
+ exit:"News informs the build — never replaces it.",
+ items:[
+  ["build","Set up the 10-min protocol: 2–3 sources, rotate, hard cap"],
+  ["learn","Internalize the filter: 'does this change what I build this month?'"],
+  ["build","Create 08_Research/news_log.md — one line per signal"],
+  ["ship","Friday synthesis habit: item of the week in 3 sentences (content fuel)"],
+  ["build","Monthly roadmap check: does any news item change the plan?"],
+ ]},
+{id:"tc",tag:"T2",name:"100-Project Challenge",dur:"~1/week · 24 months",roi:"§14",color:"--c-px",
+ exit:"#100 shipped = top-1% by volume alone.",
+ items:[
+  ["build","Rules committed: runs + GitHub + 5-line README, tutorials need 40% redesign"],
+  ["build","Tracker live: 04_Projects/100_challenge.md"],
+  ["ship","Checkpoint #005 — P0 reps done"],
+  ["ship","Checkpoint #020 — prompt systems era complete"],
+  ["ship","Checkpoint #025 🏁 first 'journey so far' content thread"],
+  ["ship","Checkpoint #035 — RAG variants era complete"],
+  ["ship","Checkpoint #050 🏁 '50 AI projects' portfolio page"],
+  ["ship","Checkpoint #055 — agents & MCP era complete"],
+  ["ship","Checkpoint #070 — client automation era complete"],
+  ["ship","Checkpoint #080 — SaaS & growth era complete"],
+  ["ship","Checkpoint #090 — fine-tunes & evals era complete"],
+  ["ship","Checkpoint #100 🏆 flagship blog post"],
+ ]},
+{id:"tb",tag:"T3",name:"Business & Marketing",dur:"Months 4+ · 2 hrs/week",roi:"§17 · ROI 10/10",color:"--c-px",
+ exit:"The brilliant engineer who can also sell.",
+ items:[
+  ["learn","Sales: outreach that gets replies — specific beats clever"],
+  ["learn","Discovery calls: diagnose, don't pitch (SPIN skim)"],
+  ["build","Proposal system: 3-option value-based pricing"],
+  ["read","'Obviously Awesome' (Dunford) — positioning, mandatory"],
+  ["learn","Landing copy: problem → agitate → solve"],
+  ["learn","Launch mechanics: PH, X, communities, email list from day 1"],
+  ["build","Track reply rates like eval scores — sales has metrics too"],
+  ["learn","Growth: activation metrics, churn analysis, pricing experiments"],
+ ]},
+{id:"tp",tag:"T4",name:"Brand & Content Engine",dur:"Months 3+ · 3 hrs/week",roi:"§18",color:"--c-px",
+ exit:"M12: content generates ≥1 client or 25 SaaS signups.",
+ items:[
+  ["build","Positioning locked: 'the builder who ships + the artist's eye'"],
+  ["build","Pick ONE primary platform for 6 months (X or LinkedIn)"],
+  ["ship","Habit: 3 posts/week — document the build, don't lecture"],
+  ["ship","Signature asset: minimalist sticky-note-style architecture diagrams"],
+  ["ship","1 technical blog post/month on your own domain"],
+  ["ship","M3 milestone: 100 followers who aren't friends"],
+  ["ship","M6 milestone: newsletter live + first inbound DM about work"],
+  ["ship","M9 milestone: 1k followers · first post >10k views"],
+ ]},
+{id:"to",tag:"T5",name:"Open-Source Ladder",dur:"Months 5+ · 1–2 hrs/week",roi:"§19",color:"--c-px",
+ exit:"One repo with 100+ stars by month 15.",
+ items:[
+  ["read","Rung 1: read one significant codebase, write 'how it works' notes"],
+  ["ship","Rung 2: first merged contribution (docs / examples / error messages)"],
+  ["ship","Rung 3: 5 merged PRs in recognizable repos by month 9"],
+  ["ship","Rung 4: publish your own — MCP server / RAG eval utility"],
+  ["ship","Rung 5: maintain — issues answered, releases cut, README people screenshot"],
+ ]},
+];
+
+/* ============================================================
+   ENGINE — render, toggle, persist (localStorage)
+   ============================================================ */
+const LS_KEY = "ai-mastery-roadmap-v1";
+const LANES = [
+  {title:"Main Track — the money path", phases:MAIN},
+  {title:"Depth & Leadership — the rare path", phases:DEPTH},
+  {title:"Parallel Tracks — the compounding path", phases:PARALLEL},
+];
+const KIND_LABEL = {learn:"Learn",build:"Build",read:"Read",ship:"Ship",biz:"Business",exit:"Exit"};
+
+/* ---------- state ---------- */
+function loadState(){
+  try{
+    const raw = localStorage.getItem(LS_KEY);
+    return raw ? JSON.parse(raw) : {done:{}, collapsed:{}};
+  }catch(e){
+    console.warn("localStorage unavailable — progress will not persist this session.", e);
+    return {done:{}, collapsed:{}, _volatile:true};
+  }
+}
+function saveState(){
+  try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }
+  catch(e){ /* volatile mode (preview sandboxes) — in-memory only */ }
+}
+let state = loadState();
+
+/* ---------- build item registry ---------- */
+const ALL_ITEMS = [];
+LANES.forEach(lane => lane.phases.forEach(ph =>
+  ph.items.forEach((it,i) => ALL_ITEMS.push({key:`${ph.id}-${i}`, phase:ph, kind:it[0], text:it[1]}))
+));
+
+/* ---------- render ---------- */
+const lanesEl = document.getElementById("lanes");
+const mosaicEl = document.getElementById("mosaic");
+
+function render(){
+  // mosaic (signature)
+  mosaicEl.innerHTML = ALL_ITEMS.map((it,idx)=>{
+    const tilts=["-5deg","4deg","-3deg","6deg"];
+    return `<button class="mo" data-key="${it.key}" title="${it.phase.tag} · ${esc(it.text)}"
+      style="--mc:var(${it.phase.color});--tilt:${tilts[idx%4]}" aria-label="${esc(it.text)}"></button>`;
+  }).join("");
+
+  // lanes + phases + notes
+  lanesEl.innerHTML = LANES.map(lane => `
+    <div class="lane-title">${lane.title}</div>
+    ${lane.phases.map(ph => `
+    <section class="phase" id="phase-${ph.id}" style="--pc:var(${ph.color})">
+      <button class="phase-head" data-phase="${ph.id}" aria-expanded="true">
+        <span class="tab">${ph.tag}</span>
+        <span class="phase-meta">
+          <span class="phase-name">${ph.name}</span>
+          <span class="phase-sub"><span>${ph.dur}</span><span class="roi">${ph.roi}</span></span>
+        </span>
+        <span class="phase-right">
+          <span class="phase-done-stamp">phase done! ✓</span>
+          <span class="ph-count"><b class="pd">0</b>/${ph.items.length}</span>
+          <span class="ph-bar"><i></i></span>
+          <span class="caret">▼</span>
+        </span>
+      </button>
+      <div class="phase-body">
+        <div class="exit-line"><b>EXIT ▸</b> ${esc(ph.exit)}</div>
+        <div class="notes">
+          ${ph.items.map((it,i)=>`
+          <button class="note" data-key="${ph.id}-${i}" aria-pressed="false">
+            <span class="note-kind">${KIND_LABEL[it[0]]||it[0]}</span>
+            <span class="note-text">${esc(it[1])}</span>
+            <span class="note-box" aria-hidden="true"></span>
+            <span class="done-mark" aria-hidden="true">done ✓</span>
+          </button>`).join("")}
+        </div>
+      </div>
+    </section>`).join("")}
+  `).join("");
+
+  // apply saved state
+  ALL_ITEMS.forEach(it => setDone(it.key, !!state.done[it.key], false));
+  document.querySelectorAll(".phase").forEach(sec=>{
+    const id = sec.id.replace("phase-","");
+    const open = !state.collapsed[id];
+    sec.classList.toggle("open", open);
+    sec.querySelector(".phase-head").setAttribute("aria-expanded", open);
+  });
+  refreshTotals();
+}
+
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;")}
+
+/* ---------- toggle logic ---------- */
+function setDone(key, done, persist=true){
+  const note = document.querySelector(`.note[data-key="${key}"]`);
+  const mo   = document.querySelector(`.mo[data-key="${key}"]`);
+  if(note){ note.classList.toggle("done",done); note.setAttribute("aria-pressed",done); }
+  if(mo)  mo.classList.toggle("done",done);
+  if(done) state.done[key]=true; else delete state.done[key];
+  if(persist){ saveState(); refreshTotals(); }
+}
+
+function refreshTotals(){
+  const total = ALL_ITEMS.length;
+  const done  = Object.keys(state.done).length;
+  const pct   = total ? Math.round(done/total*100) : 0;
+  document.getElementById("pct").textContent = pct;
+  document.getElementById("doneCount").textContent = done;
+  document.getElementById("totalCount").textContent = total;
+  document.getElementById("mainBar").style.width = pct+"%";
+  document.getElementById("wallNote").textContent =
+    done===0 ? "an empty wall, for now…" :
+    pct<15 ? "first stickies up. keep going." :
+    pct<40 ? "the wall is waking up 👀" :
+    pct<70 ? "this is momentum. protect it." :
+    pct<100 ? "dangerously close. finish it." :
+    "wall complete. you're the 1%. 🏆";
+
+  // per-phase
+  LANES.forEach(l=>l.phases.forEach(ph=>{
+    const d = ph.items.reduce((n,_,i)=> n + (state.done[`${ph.id}-${i}`]?1:0), 0);
+    const sec = document.getElementById("phase-"+ph.id);
+    sec.querySelector(".pd").textContent = d;
+    sec.querySelector(".ph-bar>i").style.width = (d/ph.items.length*100)+"%";
+    sec.classList.toggle("complete", d===ph.items.length);
+  }));
+}
+
+/* ---------- events (delegated) ---------- */
+document.addEventListener("click", e=>{
+  const note = e.target.closest(".note");
+  if(note){ setDone(note.dataset.key, !note.classList.contains("done")); return; }
+
+  const mo = e.target.closest(".mo");
+  if(mo){
+    const target = document.querySelector(`.note[data-key="${mo.dataset.key}"]`);
+    const sec = target.closest(".phase");
+    if(!sec.classList.contains("open")) togglePhase(sec.id.replace("phase-",""));
+    target.scrollIntoView({behavior:"smooth", block:"center"});
+    target.focus({preventScroll:true});
+    return;
+  }
+
+  const head = e.target.closest(".phase-head");
+  if(head){ togglePhase(head.dataset.phase); return; }
+
+  const chip = e.target.closest(".chip");
+  if(chip){
+    document.querySelectorAll(".chip").forEach(c=>c.classList.toggle("on", c===chip));
+    document.body.dataset.filter = chip.dataset.f;
+    return;
+  }
+});
+
+function togglePhase(id){
+  const sec = document.getElementById("phase-"+id);
+  const open = !sec.classList.contains("open");
+  sec.classList.toggle("open", open);
+  sec.querySelector(".phase-head").setAttribute("aria-expanded", open);
+  state.collapsed[id] = !open;
+  saveState();
+}
+
+document.getElementById("resetBtn").addEventListener("click", ()=>{
+  if(!confirm("Reset ALL progress? This clears every checked sticky. No undo.")) return;
+  state = {done:{}, collapsed:{}};
+  saveState();
+  render();
+});
+
+/* ---------- go ---------- */
+render();
+</script>
+</body>
+</html>
